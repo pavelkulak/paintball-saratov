@@ -4,6 +4,7 @@ import { DateTimePicker } from '@/components/ui/DateTimePicker'
 import { RussianPhoneInput } from '@/components/ui/RussianPhoneInput'
 
 import { BookingSubmission } from './BookingSubmission'
+import { ConsentCheckbox } from './ConsentCheckbox'
 
 const labelClassName =
   'text-background/70 flex min-w-0 flex-col gap-2 text-sm leading-[19px]'
@@ -51,17 +52,7 @@ export function BookingForm({ showDate = false }: { showDate?: boolean }) {
           />
         )}
       </div>
-      <label className="text-background/70 mt-5 flex items-start gap-2 text-sm leading-[1.4]">
-        <input
-          required
-          className="accent-background mt-0.5 size-5 shrink-0"
-          name="consent"
-          type="checkbox"
-        />
-        <span>
-          Согласен на обработку персональных данных для связи по заявке.
-        </span>
-      </label>
+      <ConsentCheckbox />
       <BookingSubmission className="mt-5" />
     </form>
   )

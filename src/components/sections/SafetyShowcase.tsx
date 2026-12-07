@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useState, type CSSProperties } from 'react'
 
 import type { AudienceId } from '@/lib/audience'
-import { getSafetyArtwork, type SafetyAudience } from '@/lib/site-artwork'
+import { getSafetyArtwork } from '@/lib/site-artwork'
 import type { SiteTheme } from '@/lib/site-theme'
 import { AudienceArtwork } from '@/components/ui/AudienceArtwork'
 
@@ -32,7 +32,7 @@ const safetyItems = [
     id: 'rules',
     title: 'Правила участия',
     description:
-      'Чёткие ограничения по снаряжению и поведению — рассказываем родителям заранее, без сюрпризов',
+      'Чёткие ограничения по снаряжению и поведению — рассказываем участникам заранее, без сюрпризов',
     left: '14.71%',
     top: '19.37%',
     compactPosition: 'top-[26%] right-0 sm:top-[23%] sm:right-[4%]',
@@ -202,7 +202,7 @@ export function SafetyShowcase({
   audience,
   theme,
 }: {
-  audience: SafetyAudience
+  audience: AudienceId
   theme: SiteTheme
 }) {
   const safetyArtwork = getSafetyArtwork(theme)

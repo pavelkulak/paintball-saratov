@@ -69,7 +69,8 @@ export function Hero({
                               (id === 'all' || id === 'adults') &&
                               'max-xl:translate-x-[6%]',
                             theme === 'new-year' &&
-                              'max-xl:[@media(max-height:700px)]:-translate-y-6',
+                              // Compensate for the four transparent edge rows in the desktop assets.
+                              'xl:translate-y-[calc(100%_*_4_/_706)]',
                           )}
                         >
                           <source

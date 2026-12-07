@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom'
 
 import { CloseIcon } from '@/components/icons/CloseIcon'
 
+import { useModalDialog } from './useModalDialog'
+
 export function Dialog({
   title,
   subtitle,
@@ -21,33 +23,34 @@ export function Dialog({
   const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   const closingRef = useRef(false)
+  const closedRef = useRef(false)
   const [isClosing, setIsClosing] = useState(false)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useModalDialog(dialogRef, true)
 
   useEffect(() => {
     onCloseRef.current = onClose
   }, [onClose])
 
   useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    dialog.showModal()
     panelRef.current?.focus({ preventScroll: true })
     return () => {
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
-      dialog.close()
-      document.body.style.overflow = previousOverflow
     }
   }, [])
 
-  function finishClose() {
-    if (!closingRef.current) return
-    closingRef.current = false
+  function notifyClose() {
+    if (closedRef.current) return
+    closedRef.current = true
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
-    dialogRef.current?.close()
     onCloseRef.current()
+  }
+
+  function finishClose() {
+    if (!closingRef.current || closedRef.current) return
+    dialogRef.current?.close()
+    notifyClose()
   }
 
   function close() {
@@ -83,8 +86,15 @@ export function Dialog({
         }
       }}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
+        event.stopPropagation()
         close()
+      }}
+      onClose={(event) => {
+        if (event.target !== event.currentTarget) return
+        event.stopPropagation()
+        if (!event.currentTarget.open) notifyClose()
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) close()
@@ -121,7 +131,7 @@ export function Dialog({
         </header>
         <div
           key={title}
-          className="min-h-0 overflow-y-auto overscroll-contain pr-1"
+          className="-m-1 min-h-0 overflow-y-auto overscroll-contain p-1"
         >
           {children}
         </div>

@@ -6,6 +6,8 @@ import { ArrowLeftIcon } from '@/components/icons/ArrowLeftIcon'
 import { ArrowRightIcon } from '@/components/icons/ArrowRightIcon'
 import { CloseIcon } from '@/components/icons/CloseIcon'
 
+import { useModalDialog } from './useModalDialog'
+
 import {
   formatDateTime,
   fromDateKey,
@@ -128,15 +130,13 @@ export function DateTimePicker({
   const [hours, setHours] = useState('12')
   const [minutes, setMinutes] = useState('00')
 
+  useModalDialog(dialogRef, isOpen)
+
   useEffect(() => {
     if (!isOpen) return
     const dialog = dialogRef.current
     const trigger = triggerRef.current
     if (!dialog || !trigger) return
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    dialog.showModal()
 
     const viewport = window.visualViewport
     const mobile = window.matchMedia(
@@ -208,15 +208,12 @@ export function DateTimePicker({
       window.removeEventListener('scroll', position, true)
       viewport?.removeEventListener('resize', position)
       viewport?.removeEventListener('scroll', position)
-      document.body.style.overflow = previousOverflow
-      if (dialog.open) dialog.close()
     }
   }, [isOpen])
 
   function closePicker() {
     dialogRef.current?.close()
     setIsOpen(false)
-    triggerRef.current?.focus({ preventScroll: true })
   }
 
   function openPicker() {
@@ -331,12 +328,15 @@ export function DateTimePicker({
         className="text-background fixed inset-auto top-[var(--picker-top,_8px)] left-[var(--picker-left,_8px)] m-0 max-h-[var(--picker-height,_calc(100dvh_-_16px))] w-[var(--picker-width,_calc(100vw_-_16px))] max-w-[calc(100vw_-_16px)] [translate:0_4px] overflow-hidden rounded-[14px] border-0 bg-white p-0 opacity-0 shadow-[0_12px_32px_rgb(18_24_12_/_18%)] [transition:opacity_160ms_ease-out,_translate_160ms_ease-out,_overlay_160ms_allow-discrete,_display_160ms_allow-discrete] motion-reduce:translate-none motion-reduce:transition-none [&::backdrop]:opacity-0 [&::backdrop]:[background:rgb(18_24_12_/_35%)] [&::backdrop]:[transition:opacity_160ms_ease-out,_overlay_160ms_allow-discrete,_display_160ms_allow-discrete] motion-reduce:[&::backdrop]:transition-none [&[open]]:flex [&[open]]:[translate:0_0] [&[open]]:flex-col [&[open]]:opacity-100 starting:[&[open]]:[translate:0_4px] starting:[&[open]]:opacity-0 [&[open]::backdrop]:opacity-100 starting:[&[open]::backdrop]:opacity-0 [@media(min-width:_640px)_and_(pointer:_fine),_(min-width:_1024px)]:[border-start-start-radius:var(--picker-top-radius,_14px)] [@media(min-width:_640px)_and_(pointer:_fine),_(min-width:_1024px)]:[border-start-end-radius:var(--picker-top-radius,_14px)] [@media(min-width:_640px)_and_(pointer:_fine),_(min-width:_1024px)]:[&::backdrop]:bg-transparent"
         aria-labelledby={titleId}
         onCancel={(event) => {
+          if (event.target !== event.currentTarget) return
           event.preventDefault()
+          event.stopPropagation()
           closePicker()
         }}
-        onClose={() => {
-          setIsOpen(false)
-          triggerRef.current?.focus({ preventScroll: true })
+        onClose={(event) => {
+          if (event.target !== event.currentTarget) return
+          event.stopPropagation()
+          if (!event.currentTarget.open) setIsOpen(false)
         }}
         onClick={(event) => {
           if (event.target !== event.currentTarget) return

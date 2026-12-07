@@ -2,7 +2,6 @@ import type { AudienceId } from './audience'
 import type { SiteTheme } from './site-theme'
 
 type HeroArtwork = { mobileSrc: string; desktopSrc: string }
-export type SafetyAudience = Exclude<AudienceId, 'adults'>
 
 const defaultHero: Record<AudienceId, HeroArtwork> = {
   all: {
@@ -38,16 +37,16 @@ export function getHeroArtwork(theme: SiteTheme) {
   return theme === 'new-year' ? newYearHero : defaultHero
 }
 
-export function getSafetyArtwork(
-  theme: SiteTheme,
-): Record<SafetyAudience, string> {
+export function getSafetyArtwork(theme: SiteTheme): Record<AudienceId, string> {
   return theme === 'new-year'
     ? {
         all: '/images/new-year/safety-group.webp',
         children: '/images/new-year/safety-group.webp',
+        adults: '/images/new-year/safety-adults.webp',
       }
     : {
         all: '/images/safety-players-all.webp',
         children: '/images/safety-players-family.webp',
+        adults: '/images/safety-players-adults.webp',
       }
 }

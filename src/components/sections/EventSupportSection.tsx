@@ -110,24 +110,22 @@ export function EventSupportSection({
         </div>
       </section>
 
-      {audience !== 'adults' && (
-        <section
-          id="event-safety"
-          aria-labelledby="event-safety-title"
-          className="section-anchor"
-        >
-          <div className="page-container flex flex-col items-center text-center">
-            <SectionHeading
-              title="Безопасность и сопровождение"
-              titleId="event-safety-title"
-              description="До и во время мероприятия — всё под контролем наших инструкторов"
-              decor="safety"
-            />
-          </div>
+      <section
+        id="event-safety"
+        aria-labelledby="event-safety-title"
+        className="section-anchor"
+      >
+        <div className="page-container flex flex-col items-center text-center">
+          <SectionHeading
+            title="Безопасность и сопровождение"
+            titleId="event-safety-title"
+            description="До и во время мероприятия — всё под контролем наших инструкторов"
+            decor="safety"
+          />
+        </div>
 
-          <SafetyShowcase audience={audience} theme={theme} />
-        </section>
-      )}
+        <SafetyShowcase audience={audience} theme={theme} />
+      </section>
       <EventProcessOrbit />
     </div>
   )

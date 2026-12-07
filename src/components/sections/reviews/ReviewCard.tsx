@@ -43,6 +43,8 @@ export function ReviewCard({ review }: { review: Review }) {
 
         <button
           type="button"
+          aria-haspopup="dialog"
+          aria-expanded={isDetailsOpen}
           className="text-muted hover:text-ink focus-visible:ring-primary mt-auto w-fit cursor-pointer rounded-sm text-sm leading-none transition-colors focus-visible:ring-2 focus-visible:outline-none"
           onClick={() => {
             setIsDetailsOpen(true)

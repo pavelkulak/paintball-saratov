@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 import { CloseIcon } from '@/components/icons/CloseIcon'
+import { useModalDialog } from '@/components/ui/useModalDialog'
 import type { Review } from '@/lib/bitrix/home-schema'
 
 import { formatReviewDate } from './review.utils'
@@ -17,53 +18,38 @@ export function ReviewDetailsModal({
   review: Review
   onClose: () => void
 }) {
-  const dialogRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const canUseDom = typeof document !== 'undefined'
   const formattedDate = formatReviewDate(review.publishedAt)
 
-  useEffect(() => {
-    if (!canUseDom) {
-      return
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose()
-      }
-    }
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', handleKeyDown)
-    dialogRef.current?.focus()
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [canUseDom, onClose])
+  useModalDialog(dialogRef, true)
 
   if (!canUseDom) {
     return null
   }
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[60] flex cursor-pointer items-center justify-center overscroll-contain bg-black/65 p-4"
-      onMouseDown={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none cursor-pointer overflow-hidden overscroll-contain border-0 bg-transparent p-4 [&::backdrop]:bg-black/65 [&[open]]:flex [&[open]]:items-center [&[open]]:justify-center"
+      onCancel={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onClose()
+      }}
+      onClose={(event) => {
+        if (event.target !== event.currentTarget) return
+        event.stopPropagation()
+        if (!event.currentTarget.open) onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`review-dialog-title-${review.id}`}
-        tabIndex={-1}
-        className="bg-surface text-ink relative w-full max-w-[560px] cursor-default rounded-[24px] p-5 outline-none md:p-6"
-        onMouseDown={(event) => {
-          event.stopPropagation()
-        }}
-      >
-        <div className="flex items-start justify-between gap-4">
+      <div className="bg-surface text-ink relative flex max-h-[calc(100dvh_-_32px)] w-full max-w-[560px] cursor-default flex-col rounded-[24px] p-5 md:p-6">
+        <div className="flex shrink-0 items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <ReviewAvatar
               name={review.name}
@@ -74,7 +60,7 @@ export function ReviewDetailsModal({
 
             <div className="min-w-0">
               <h2
-                id={`review-dialog-title-${review.id}`}
+                id={titleId}
                 className="truncate text-xl leading-none font-semibold"
               >
                 {review.name}
@@ -98,13 +84,13 @@ export function ReviewDetailsModal({
           </button>
         </div>
 
-        <div className="mt-5 max-h-[min(65svh,520px)] overflow-y-auto pr-2">
+        <div className="mt-5 max-h-[min(65svh,520px)] min-h-0 overflow-y-auto overscroll-contain pr-2">
           <p className="text-base leading-[1.35] [overflow-wrap:anywhere] break-words">
             «{review.text}»
           </p>
         </div>
       </div>
-    </div>,
+    </dialog>,
     document.body,
   )
 }

@@ -11,6 +11,5 @@ export type ScenarioCardData = {
   title: string
   image: string
   fields: readonly { label: string; value: string }[]
-  tags: readonly string[]
   bookingScenarios: readonly ScenarioBookingOption[]
 }

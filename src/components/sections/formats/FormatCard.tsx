@@ -60,6 +60,7 @@ export function FormatCard({
             variant="light"
             aria-label={`Подробнее о формате «${format.title}»`}
             aria-haspopup="dialog"
+            aria-expanded={modal === 'info'}
             onClick={() => setModal('info')}
             className="text-ink focus-visible:ring-primary h-8 w-8 max-w-none shrink-0 rounded-full p-0 transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:outline-none"
           >
@@ -182,6 +183,7 @@ export function FormatCard({
                 type="button"
                 variant="primary"
                 aria-haspopup="dialog"
+                aria-expanded={modal === 'booking'}
                 onClick={() => setModal('booking')}
                 className={`min-h-[50px] rounded-[20px] px-5 text-base leading-[1.2] font-bold transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:outline-none ${isDesktop ? 'w-full max-w-none shrink-0' : 'mt-4 w-full max-w-none'}`}
               >

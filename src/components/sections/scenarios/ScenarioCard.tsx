@@ -1,5 +1,6 @@
 'use client'
 
+import clsx from 'clsx'
 import Image from 'next/image'
 import { useState } from 'react'
 
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 
 import { ScenarioModal } from './ScenarioModal'
 import type { ScenarioCardData } from './scenarios.types'
+import styles from './scenario-card.module.css'
 
 type ScenarioCardProps = {
   scenario: ScenarioCardData
@@ -22,13 +24,19 @@ export function ScenarioCard({
 
   return (
     <>
-      <article className="flex min-h-0 w-full flex-col self-stretch overflow-hidden rounded-[24px] bg-white">
+      <article
+        className={clsx(
+          'flex min-h-0 w-full flex-col self-stretch overflow-hidden rounded-[24px] bg-white',
+          isDesktop && styles.desktop,
+        )}
+      >
         <div
-          className={
+          className={clsx(
+            styles.image,
             isDesktop
               ? 'relative m-3 aspect-[365/200] shrink-0 overflow-hidden rounded-[12px]'
-              : 'relative m-1 aspect-[320/152] shrink-0 overflow-hidden rounded-[20px]'
-          }
+              : 'relative m-1 aspect-[320/152] shrink-0 overflow-hidden rounded-[20px]',
+          )}
         >
           <Image
             src={scenario.image}
@@ -39,16 +47,23 @@ export function ScenarioCard({
           />
         </div>
         <div
-          className={`text-ink flex min-h-0 flex-auto flex-col ${isDesktop ? 'px-6 pt-2 pb-4' : 'px-4 pt-5 pb-4'}`}
+          className={clsx(
+            'text-ink flex min-h-0 flex-auto flex-col',
+            styles.content,
+            isDesktop ? 'px-6 pt-2 pb-4' : 'px-4 pt-5 pb-4',
+          )}
         >
           <h3
             className={`leading-[1.2] font-semibold ${isDesktop ? 'text-2xl' : 'text-xl'}`}
           >
             {scenario.title}
           </h3>
-          <dl className="mt-5 flex flex-col gap-4">
+          <dl className={clsx('mt-5 mb-6 flex flex-col gap-4', styles.fields)}>
             {scenario.fields.map((field) => (
-              <div className="flex flex-col gap-1.5" key={field.label}>
+              <div
+                className={clsx('flex flex-col gap-1.5', styles.field)}
+                key={field.label}
+              >
                 <dt className="text-muted text-sm leading-[1.2]">
                   {field.label}
                 </dt>
@@ -60,26 +75,13 @@ export function ScenarioCard({
               </div>
             ))}
           </dl>
-          <ul
-            className="mt-auto flex flex-wrap gap-1 pt-4"
-            aria-label="Особенности"
-          >
-            {scenario.tags.map((tag) => (
-              <li
-                className="bg-surface-muted rounded-full px-4 py-2 text-xs leading-[1.25]"
-                key={tag}
-              >
-                {tag}
-              </li>
-            ))}
-          </ul>
           <Button
             type="button"
             variant="primary"
             aria-haspopup="dialog"
             aria-expanded={modalOpen}
             onClick={() => setModalOpen(true)}
-            className="mt-3 min-h-[50px] w-full max-w-none shrink-0 rounded-[20px] px-5 py-3 text-base leading-[1.2] font-bold"
+            className="mt-auto min-h-[50px] w-full max-w-none shrink-0 rounded-[20px] px-5 py-3 text-base leading-[1.2] font-bold"
           >
             Смотреть сценарии
           </Button>

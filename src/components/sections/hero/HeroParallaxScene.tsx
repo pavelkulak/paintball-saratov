@@ -3,6 +3,8 @@
 import Image from 'next/image'
 import { useEffect, useRef, type ReactNode } from 'react'
 
+import { useSiteTheme } from '@/components/providers/SiteThemeProvider'
+
 import { HeroCrosshair } from './HeroCrosshair'
 
 const DESKTOP_EFFECT_QUERY =
@@ -18,16 +20,19 @@ const DOT_COLORS = [
   '#00e0a4',
 ] as const
 
+const SNOW_COLORS = ['#ffffff'] as const
+
 type Dot = {
   x: number
   y: number
   z: number
   radius: number
   alpha: number
-  color: (typeof DOT_COLORS)[number]
+  color: (typeof DOT_COLORS)[number] | (typeof SNOW_COLORS)[number]
   vx: number
   vy: number
   speedMultiplier: number
+  swayPhase: number
 }
 
 type HeroParallaxSceneProps = {
@@ -36,7 +41,11 @@ type HeroParallaxSceneProps = {
   backgroundIsDimmed?: boolean
 }
 
-function createDots(width: number, height: number): Dot[] {
+function createDots(
+  width: number,
+  height: number,
+  colors: readonly Dot['color'][],
+): Dot[] {
   return Array.from({ length: 200 }, () => {
     const z = Math.random()
 
@@ -46,10 +55,11 @@ function createDots(width: number, height: number): Dot[] {
       z,
       radius: 0.5 + z * 2,
       alpha: 0.5 + z * 0.5,
-      color: DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)],
+      color: colors[Math.floor(Math.random() * colors.length)],
       vx: (Math.random() - 0.5) * 1.5,
       vy: (Math.random() - 0.5) * 1.5,
       speedMultiplier: 0.3 + z * 0.7,
+      swayPhase: Math.random() * Math.PI * 2,
     }
   })
 }
@@ -68,11 +78,14 @@ export function HeroParallaxScene({
   backgroundSrc,
   backgroundIsDimmed = false,
 }: HeroParallaxSceneProps) {
+  const theme = useSiteTheme()
   const rootRef = useRef<HTMLElement>(null)
   const backgroundRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    const isSnow = theme === 'new-year'
+    const dotColors = isSnow ? SNOW_COLORS : DOT_COLORS
     const desktopQuery = window.matchMedia(DESKTOP_EFFECT_QUERY)
 
     const initializeScene = () => {
@@ -98,6 +111,7 @@ export function HeroParallaxScene({
       let pointerSpeedX = 0
       let pointerSpeedY = 0
       let frameId: number | null = null
+      let lastFrameTime: number | null = null
       let isVisible = !document.hidden
       let isInViewport = false
 
@@ -116,7 +130,7 @@ export function HeroParallaxScene({
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
 
         if (dots.length === 0) {
-          dots = createDots(width, height)
+          dots = createDots(width, height, dotColors)
         } else {
           const scaleX = previousWidth > 0 ? width / previousWidth : 1
           const scaleY = previousHeight > 0 ? height / previousHeight : 1
@@ -131,7 +145,7 @@ export function HeroParallaxScene({
         pointerY = height / 2
       }
 
-      const drawDots = (animate: boolean) => {
+      const drawDots = (animate: boolean, time = 0, frameScale = 1) => {
         context.clearRect(0, 0, width, height)
 
         for (const dot of dots) {
@@ -147,8 +161,10 @@ export function HeroParallaxScene({
               dot.vy += pointerSpeedY * influence * 0.08
             }
 
-            dot.vx += (Math.random() - 0.5) * 0.03
-            dot.vy += (Math.random() - 0.5) * 0.03
+            if (!isSnow) {
+              dot.vx += (Math.random() - 0.5) * 0.03
+              dot.vy += (Math.random() - 0.5) * 0.03
+            }
             dot.vx *= 0.97
             dot.vy *= 0.97
 
@@ -159,8 +175,18 @@ export function HeroParallaxScene({
               dot.vy = (dot.vy / speed) * 3
             }
 
-            dot.x += dot.vx * dot.speedMultiplier
-            dot.y += dot.vy * dot.speedMultiplier
+            if (isSnow) {
+              const sway =
+                Math.sin(time / 1600 + dot.swayPhase) * (0.15 + dot.z * 0.35)
+
+              dot.x += (dot.vx * dot.speedMultiplier + sway) * frameScale
+              dot.y +=
+                (dot.vy * dot.speedMultiplier + 0.35 + dot.z * 0.75) *
+                frameScale
+            } else {
+              dot.x += dot.vx * dot.speedMultiplier
+              dot.y += dot.vy * dot.speedMultiplier
+            }
 
             if (dot.x < -50) dot.x = width + 50
             if (dot.x > width + 50) dot.x = -50
@@ -180,10 +206,15 @@ export function HeroParallaxScene({
         context.shadowColor = 'transparent'
       }
 
-      const render = () => {
+      const render = (time: number) => {
         frameId = null
         if (!isVisible || !isInViewport) return
 
+        const frameScale =
+          lastFrameTime === null
+            ? 1
+            : Math.min((time - lastFrameTime) / (1000 / 60), 2)
+        lastFrameTime = time
         const shouldAnimate = !reducedMotionQuery.matches
 
         if (shouldAnimate) {
@@ -194,7 +225,7 @@ export function HeroParallaxScene({
 
         background.style.transform = `translate3d(${currentX * -10}px, 0, 0)`
         players.style.transform = `translate3d(${currentX * -30}px, 0, 0)`
-        drawDots(shouldAnimate)
+        drawDots(shouldAnimate, time, frameScale)
         pointerSpeedX *= 0.9
         pointerSpeedY *= 0.9
 
@@ -206,6 +237,7 @@ export function HeroParallaxScene({
       const stopRendering = () => {
         if (frameId !== null) window.cancelAnimationFrame(frameId)
         frameId = null
+        lastFrameTime = null
       }
 
       const syncRendering = () => {
@@ -301,7 +333,7 @@ export function HeroParallaxScene({
       desktopQuery.removeEventListener('change', syncScene)
       disposeScene?.()
     }
-  }, [])
+  }, [theme])
 
   return (
     <section

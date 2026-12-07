@@ -1,0 +1,24 @@
+@media (min-width: 1280px) and (height < 800px) {
+  .desktop {
+    /* 0px at 800px viewport height, 1px at 650px; clamp below 650px. */
+    --height-compression: clamp(0px, calc((800px - 100svh) / 150), 1px);
+  }
+
+  .desktop .image {
+    max-height: calc(200px - 50 * var(--height-compression));
+  }
+
+  .desktop .content {
+    padding-bottom: calc(16px - 4 * var(--height-compression));
+  }
+
+  .desktop .fields {
+    margin-top: calc(20px - 4 * var(--height-compression));
+    margin-bottom: calc(24px - 8 * var(--height-compression));
+    gap: calc(16px - 4 * var(--height-compression));
+  }
+
+  .desktop .field {
+    gap: calc(6px - 2 * var(--height-compression));
+  }
+}

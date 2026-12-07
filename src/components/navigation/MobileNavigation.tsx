@@ -1,13 +1,12 @@
 'use client'
 
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
-import { normalizePathname } from '@/lib/audience'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 
 import { Logo } from '@/components/icons/Logo'
 import { useSmoothScroll } from '@/components/providers/ScrollSmootherProvider'
 import { siteContact, siteSocialLinks } from '@/lib/site-contact'
+import { useModalDialog } from '@/components/ui/useModalDialog'
 
 const navigationItems = [
   { href: '#event-additions', label: 'Форматы игры' },
@@ -24,32 +23,10 @@ const mobileSocialLinks = [siteSocialLinks[1], siteSocialLinks[0]]
 
 export function MobileNavigation() {
   const scrollTo = useSmoothScroll()
-  const isAdults = normalizePathname(usePathname()) === '/adults'
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [isOpen, setIsOpen] = useState(false)
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-
-    if (!dialog) {
-      return
-    }
-
-    if (!isOpen) {
-      return
-    }
-
-    dialog.showModal()
-    const previousOverflow = document.documentElement.style.overflow
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.documentElement.style.overflow = previousOverflow
-      if (dialog.open) {
-        dialog.close()
-      }
-    }
-  }, [isOpen])
+  useModalDialog(dialogRef, isOpen)
 
   const closeMenu = () => {
     const dialog = dialogRef.current
@@ -92,8 +69,16 @@ export function MobileNavigation() {
         id="mobile-navigation"
         className="bg-primary text-primary-foreground fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden p-0 [--mobile-navigation-origin-x:calc(100%_-_var(--layout-gutter)_-_1.375rem)] [--mobile-navigation-origin-y:calc(14px_+_max(22px,calc(var(--mobile-header-logo-width)*65/214)))] [clip-path:circle(_0_at_var(--mobile-navigation-origin-x)_var(--mobile-navigation-origin-y)_)] [transition:clip-path_560ms_cubic-bezier(0.76,_0,_0.24,_1),_overlay_560ms_allow-discrete,_display_560ms_allow-discrete] motion-reduce:transition-none md:inset-auto md:top-4 md:right-[max(var(--layout-gutter),calc((100vw_-_var(--container-content))/2))] md:h-auto md:max-h-[calc(100dvh-2rem)] md:w-[440px] md:rounded-[28px] md:shadow-2xl md:[--mobile-navigation-origin-x:calc(100%_-_3rem)] md:[--mobile-navigation-origin-y:3rem] lg:w-[480px] [&::backdrop]:bg-transparent md:[&::backdrop]:bg-black/45 md:[&::backdrop]:backdrop-blur-sm [&[open]]:[clip-path:circle(_150vmax_at_var(--mobile-navigation-origin-x)_var(--mobile-navigation-origin-y)_)] starting:[&[open]]:[clip-path:circle(_0_at_var(--mobile-navigation-origin-x)_var(--mobile-navigation-origin-y)_)] [&[open]_[data-navigation-mobile-navigation-content]]:[transform:translateY(0)] [&[open]_[data-navigation-mobile-navigation-content]]:opacity-100 starting:[&[open]_[data-navigation-mobile-navigation-content]]:[transform:translateY(-0.35rem)] starting:[&[open]_[data-navigation-mobile-navigation-content]]:opacity-0"
         aria-labelledby="mobile-navigation-title"
-        onCancel={() => setIsOpen(false)}
-        onClose={() => setIsOpen(false)}
+        onCancel={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          closeMenu()
+        }}
+        onClose={(event) => {
+          if (event.target !== event.currentTarget) return
+          event.stopPropagation()
+          if (!event.currentTarget.open) setIsOpen(false)
+        }}
         onClick={(event) => {
           if (event.target !== event.currentTarget) return
           const bounds = event.currentTarget.getBoundingClientRect()
@@ -168,19 +153,17 @@ export function MobileNavigation() {
               className="page-container shrink-0"
             >
               <ol className="flex flex-col gap-4 md:gap-3">
-                {navigationItems
-                  .filter((item) => !isAdults || item.href !== '#event-safety')
-                  .map((item) => (
-                    <li key={item.href}>
-                      <a
-                        href={item.href}
-                        className="text-background focus-visible:outline-background block w-fit text-xl leading-6 font-medium no-underline transition-transform duration-200 hover:translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-4"
-                        onClick={navigateToSection}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
+                {navigationItems.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="text-background focus-visible:outline-background block w-fit text-xl leading-6 font-medium no-underline transition-transform duration-200 hover:translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-4"
+                      onClick={navigateToSection}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
               </ol>
             </nav>
 

@@ -8,12 +8,13 @@ import { Logo } from '@/components/icons/Logo'
 import { AudienceTabs } from '@/components/navigation/AudienceTabs'
 import { MobileNavigation } from '@/components/navigation/MobileNavigation'
 import { Button } from '@/components/ui/Button'
-import { useSmoothScroll } from '@/components/providers/ScrollSmootherProvider'
+import { Dialog } from '@/components/ui/Dialog'
+import { LeadForm } from '@/components/booking/LeadForm'
 import { siteContact } from '@/lib/site-contact'
 
 export function Header() {
-  const scrollTo = useSmoothScroll()
   const [isScrolled, setIsScrolled] = useState(false)
+  const [isCallbackOpen, setIsCallbackOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -63,10 +64,9 @@ export function Header() {
             type="button"
             variant="light"
             className="hidden lg:flex lg:max-w-[160px] lg:shrink-0 lg:px-4 xl:max-w-[200px] xl:px-8"
-            onClick={() => {
-              const leadForm = document.getElementById('lead-form')
-              if (leadForm) scrollTo(leadForm)
-            }}
+            aria-haspopup="dialog"
+            aria-expanded={isCallbackOpen}
+            onClick={() => setIsCallbackOpen(true)}
           >
             Оставить заявку
           </Button>
@@ -74,6 +74,14 @@ export function Header() {
           <MobileNavigation />
         </div>
       </header>
+      {isCallbackOpen && (
+        <Dialog
+          title="Оставить заявку"
+          onClose={() => setIsCallbackOpen(false)}
+        >
+          <LeadForm />
+        </Dialog>
+      )}
       <nav
         aria-label="Выбор аудитории"
         className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-[480px] lg:hidden"
