@@ -139,16 +139,6 @@ export function restoreScrollScene(
   setScroll(scene.start + (scene.end - scene.start) * position.progress)
   ScrollTrigger.update()
 
-  // A reparented pin can keep the coordinates measured while Smoother was
-  // reverted during the global refresh. Measure it again at the restored scroll.
-  const bounds = scene.pin.getBoundingClientRect()
-  if (
-    scene.vars.pinReparent &&
-    (bounds.top >= window.innerHeight || bounds.bottom <= 0)
-  ) {
-    scene.refresh()
-  }
-
   scene.getTween()?.progress(1)
   return true
 }

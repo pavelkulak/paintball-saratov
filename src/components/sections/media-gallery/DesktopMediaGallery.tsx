@@ -115,12 +115,11 @@ export function DesktopMediaGallery({ content }: DesktopMediaGalleryProps) {
               trigger: scene,
               pin: stage,
               pinSpacing: false,
-              pinType: 'fixed',
-              pinReparent: true,
+              pinType: 'transform',
               start: 'top top',
               end: () => `+=${Math.max(1, getStageTravel())}`,
               scrub: true,
-              anticipatePin: 1,
+              anticipatePin: 0,
               invalidateOnRefresh: true,
               onUpdate: (self) => {
                 setPlaybackGate(self.progress >= SETTLED_PROGRESS)

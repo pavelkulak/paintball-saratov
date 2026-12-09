@@ -1,6 +1,8 @@
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
   .host {
-    cursor: url('/images/cursors/hero-crosshair.svg') 24 24, crosshair;
+    cursor:
+      url('/images/cursors/hero-crosshair.svg') 24 24,
+      crosshair;
   }
 }
 

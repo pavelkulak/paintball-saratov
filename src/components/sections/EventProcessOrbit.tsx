@@ -243,10 +243,6 @@ export function EventProcessOrbit() {
             return
           }
 
-          const usesFixedDesktopPin = window.matchMedia(
-            PROCESS_MEDIA_CONDITIONS.desktop,
-          ).matches
-
           // Hybrid devices keep the pointer timing; only touch-only scrolling
           // needs the longer catch-up used on phones and tablets.
           const scrub =
@@ -302,12 +298,7 @@ export function EventProcessOrbit() {
               id: 'event-process-orbit',
               trigger: scene,
               pin: pinViewport,
-              // ScrollSmoother transforms its content on desktop. Reparenting
-              // gives text one fixed coordinate system instead of two competing
-              // transforms. Mobile stays nested inside its clipping viewport.
-              ...(usesFixedDesktopPin
-                ? { pinType: 'fixed' as const, pinReparent: true }
-                : {}),
+              pinType: 'transform',
               start: 'top top',
               end: `+=${PROCESS_SCROLL_DISTANCE}`,
               scrub,
