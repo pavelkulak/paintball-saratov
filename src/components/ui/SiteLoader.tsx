@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Logo } from '@/components/icons/Logo'
 import {
+  SMOOTHER_QUERY,
   loadScrollTrigger,
   nextFrame,
   refreshScrollTriggers,
@@ -17,8 +18,6 @@ type LoaderPhase = 'assets' | 'motion' | 'geometry' | 'ready'
 const MIN_VISIBLE_TIME = 900
 const MAX_PREPARE_TIME = 7000
 const TRIGGER_WAIT_TIME = 4500
-const SMOOTHER_QUERY =
-  '(min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 
 const phaseLabels: Record<LoaderPhase, string> = {
   assets: 'Загружаем экипировку',

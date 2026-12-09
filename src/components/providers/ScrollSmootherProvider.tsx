@@ -14,6 +14,7 @@ import {
 import { normalizePathname, type AudienceId } from '@/lib/audience'
 import { prepareAudienceArtwork } from '@/lib/audience-artwork'
 import {
+  SMOOTHER_QUERY,
   captureScrollScene,
   captureScrollSection,
   getRestoredSectionScroll,
@@ -27,8 +28,6 @@ import {
   type ScrollSectionPosition,
 } from '@/lib/scroll-scenes'
 
-const SMOOTHER_QUERY =
-  '(min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 const SCENE_READY_TIMEOUT = 3500
 const NAVIGATION_TIMEOUT = 12000
 const REVEAL_DURATION = 540

@@ -1,6 +1,9 @@
 type ScrollTriggerStatic =
   (typeof import('gsap/ScrollTrigger'))['ScrollTrigger']
 
+export const SMOOTHER_QUERY =
+  '(min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+
 export type ScrollScenePosition = {
   id: string
   progress: number

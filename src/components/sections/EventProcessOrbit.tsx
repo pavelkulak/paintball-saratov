@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useEffect, useRef, type CSSProperties } from 'react'
 
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { SMOOTHER_QUERY } from '@/lib/scroll-scenes'
 
 const processSteps = [
   {
@@ -48,6 +49,7 @@ const PROCESS_MEDIA_CONDITIONS = {
   mobile: '(max-width: 767px)',
   tablet: '(min-width: 768px) and (max-width: 1279px)',
   desktop: '(min-width: 1280px)',
+  smoothScroll: SMOOTHER_QUERY,
   reduceMotion: '(prefers-reduced-motion: reduce)',
 } as const
 
@@ -227,7 +229,7 @@ export function EventProcessOrbit() {
         const media = gsap.matchMedia(scene)
         revertMedia = () => media.revert()
 
-        media.add(PROCESS_MEDIA_CONDITIONS, () => {
+        media.add(PROCESS_MEDIA_CONDITIONS, (context) => {
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             scene.style.removeProperty('--process-pin-offset')
             scheduleRefresh()
@@ -242,6 +244,10 @@ export function EventProcessOrbit() {
           if (!pinViewport || !viewportHeight || !heading || !orbit) {
             return
           }
+
+          const smoothScroller = context.conditions?.smoothScroll
+            ? scene.closest<HTMLElement>('#smooth-wrapper')
+            : null
 
           // Hybrid devices keep the pointer timing; only touch-only scrolling
           // needs the longer catch-up used on phones and tablets.
@@ -298,7 +304,10 @@ export function EventProcessOrbit() {
               id: 'event-process-orbit',
               trigger: scene,
               pin: pinViewport,
-              pinType: 'transform',
+              // Native scrolling needs browser-managed fixed positioning.
+              // Transform pinning belongs to the Smoother coordinate system.
+              scroller: smoothScroller ?? window,
+              pinType: smoothScroller ? 'transform' : 'fixed',
               start: 'top top',
               end: `+=${PROCESS_SCROLL_DISTANCE}`,
               scrub,
