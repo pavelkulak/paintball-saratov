@@ -72,7 +72,7 @@ export function DesktopFacilitiesScene() {
               id: SCENE_ID,
               trigger: scene,
               pin: stage,
-              pinType: 'transform',
+              pinType: 'fixed',
               start: 'top top',
               end: 'bottom bottom',
               scrub: true,

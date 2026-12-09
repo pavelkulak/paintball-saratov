@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import { useSmoothScroll } from '@/components/providers/ScrollSmootherProvider'
+import { useSmoothScroll } from '@/components/providers/ScrollProvider'
 import { MediaCardCaption, MediaCardFrame } from '@/components/ui/MediaCard'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
@@ -109,7 +109,7 @@ export function DesktopAdditionsScene({ sceneId }: { sceneId: string }) {
             id: sceneId,
             trigger: sceneRef.current,
             pin: stageRef.current,
-            pinType: 'transform',
+            pinType: 'fixed',
             start: 'top top',
             end: 'bottom bottom',
             anticipatePin: 0,

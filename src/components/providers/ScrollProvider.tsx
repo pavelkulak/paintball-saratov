@@ -1,6 +1,7 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
+import type Lenis from 'lenis'
 import {
   createContext,
   useCallback,
@@ -14,7 +15,7 @@ import {
 import { normalizePathname, type AudienceId } from '@/lib/audience'
 import { prepareAudienceArtwork } from '@/lib/audience-artwork'
 import {
-  SMOOTHER_QUERY,
+  SMOOTH_SCROLL_QUERY,
   captureScrollScene,
   captureScrollSection,
   getRestoredSectionScroll,
@@ -32,16 +33,9 @@ const SCENE_READY_TIMEOUT = 3500
 const NAVIGATION_TIMEOUT = 12000
 const REVEAL_DURATION = 540
 
-type ScrollSmootherProviderProps = {
+type ScrollProviderProps = {
   outsideContent?: ReactNode
   children: ReactNode
-}
-
-type ScrollSmootherInstance = {
-  kill: () => void
-  offset: (target: Element, position: string) => number
-  scrollTop: () => number
-  scrollTo: (target: number, smooth?: boolean) => void
 }
 
 type ScrollTarget = number | HTMLElement
@@ -89,14 +83,14 @@ export function useSmoothScroll() {
   return useContext(SmoothScrollContext)
 }
 
-export function ScrollSmootherProvider({
+export function ScrollProvider({
   children,
   outsideContent,
-}: ScrollSmootherProviderProps) {
+}: ScrollProviderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const previousPathnameRef = useRef(pathname)
-  const smootherRef = useRef<ScrollSmootherInstance | null>(null)
+  const lenisRef = useRef<Lenis | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const navigationRef = useRef<AudienceNavigation | null>(null)
   const [pendingHref, setPendingHref] = useState<string | null>(null)
@@ -105,16 +99,15 @@ export function ScrollSmootherProvider({
   )
   const [isRevealing, setIsRevealing] = useState(false)
   const scrollTo = useCallback((target: ScrollTarget, smooth = true) => {
-    const smoother = smootherRef.current
+    const lenis = lenisRef.current
 
-    if (smoother && typeof target === 'number') {
-      smoother.scrollTo(target, smooth)
-      return
-    }
-
-    if (smoother && target instanceof HTMLElement) {
-      const offset = smoother.offset(target, 'top top')
-      smoother.scrollTo(Math.max(0, offset - getAnchorOffset(target)), smooth)
+    if (lenis) {
+      lenis.resize()
+      lenis.scrollTo(target, {
+        offset: typeof target === 'number' ? 0 : -getAnchorOffset(target),
+        immediate: !smooth,
+        force: !smooth,
+      })
       return
     }
 
@@ -127,6 +120,20 @@ export function ScrollSmootherProvider({
       behavior: smooth ? 'smooth' : 'auto',
       block: 'start',
     })
+  }, [])
+
+  const syncScrollLock = useCallback(() => {
+    const lenis = lenisRef.current
+    if (!lenis) return
+
+    // The loader and modal dialogs already own the page overflow lock.
+    const locked =
+      Boolean(navigationRef.current) ||
+      [document.documentElement, document.body].some((element) =>
+        ['hidden', 'clip'].includes(element.style.overflow),
+      )
+    if (locked) lenis.stop()
+    else lenis.start()
   }, [])
 
   const finishNavigation = useCallback((navigation: AudienceNavigation) => {
@@ -171,6 +178,7 @@ export function ScrollSmootherProvider({
         revealing: false,
       }
       navigationRef.current = navigation
+      lenisRef.current?.stop()
       navigation.timeout = window.setTimeout(
         () => finishNavigation(navigation),
         NAVIGATION_TIMEOUT,
@@ -206,6 +214,7 @@ export function ScrollSmootherProvider({
   }, [])
 
   useEffect(() => {
+    syncScrollLock()
     if (!pendingHref) return
     const preventScroll = (event: Event) => event.preventDefault()
     window.addEventListener('wheel', preventScroll, { passive: false })
@@ -214,7 +223,7 @@ export function ScrollSmootherProvider({
       window.removeEventListener('wheel', preventScroll)
       window.removeEventListener('touchmove', preventScroll)
     }
-  }, [pendingHref])
+  }, [pendingHref, syncScrollLock])
 
   useEffect(() => {
     if (previousPathnameRef.current === pathname) {
@@ -266,7 +275,7 @@ export function ScrollSmootherProvider({
             const top = getRestoredSectionScroll(
               content,
               navigation.section,
-              smootherRef.current?.scrollTop() ?? window.scrollY,
+              window.scrollY,
             )
             if (top !== null) {
               scrollTo(top, false)
@@ -327,25 +336,24 @@ export function ScrollSmootherProvider({
   }, [finishNavigation, pathname, scrollTo])
 
   useEffect(() => {
-    const media = window.matchMedia(SMOOTHER_QUERY)
+    const media = window.matchMedia(SMOOTH_SCROLL_QUERY)
     let disposed = false
     let activationId = 0
     let refreshFrame = 0
-    let destroySmoother: (() => void) | undefined
+    let destroyLenis: (() => void) | undefined
     let scheduleRefresh: (() => void) | undefined
 
     const deactivate = (refresh = true) => {
-      destroySmoother?.()
-      destroySmoother = undefined
-      smootherRef.current = null
-      document.documentElement.classList.remove('has-scroll-smoother')
+      destroyLenis?.()
+      destroyLenis = undefined
+      lenisRef.current = null
 
       if (refresh) {
         scheduleRefresh?.()
       }
     }
 
-    const syncSmoother = () => {
+    const syncLenis = () => {
       const currentActivationId = ++activationId
 
       if (!media.matches) {
@@ -356,8 +364,8 @@ export function ScrollSmootherProvider({
       void Promise.all([
         import('gsap'),
         import('gsap/ScrollTrigger'),
-        import('gsap/ScrollSmoother'),
-      ]).then(([{ default: gsap }, { ScrollTrigger }, { ScrollSmoother }]) => {
+        import('lenis'),
+      ]).then(([{ default: gsap }, { ScrollTrigger }, { default: Lenis }]) => {
         if (
           disposed ||
           currentActivationId !== activationId ||
@@ -380,41 +388,58 @@ export function ScrollSmootherProvider({
         }
 
         deactivate(false)
-        gsap.registerPlugin(ScrollTrigger, ScrollSmoother)
-        document.documentElement.classList.add('has-scroll-smoother')
+        gsap.registerPlugin(ScrollTrigger)
 
-        const smoother = ScrollSmoother.create({
-          wrapper: '#smooth-wrapper',
-          content: '#smooth-content',
-          smooth: 0.8,
-          smoothTouch: false,
-          effects: false,
+        const lenis = new Lenis({
+          autoRaf: false,
+          smoothWheel: true,
+          syncTouch: false,
+          lerp: 0.1,
+          prevent: (node) => node.tagName === 'DIALOG',
         })
-        smootherRef.current = smoother
+        lenisRef.current = lenis
+        syncScrollLock()
+
+        const updateScrollTrigger = () => ScrollTrigger.update()
+        const tick = (time: number) => lenis.raf(time * 1000)
+        lenis.on('scroll', updateScrollTrigger)
+        gsap.ticker.add(tick)
+        gsap.ticker.lagSmoothing(0)
+
+        const lockObserver = new MutationObserver(syncScrollLock)
+        for (const element of [document.documentElement, document.body]) {
+          lockObserver.observe(element, {
+            attributes: true,
+            attributeFilter: ['style'],
+          })
+        }
 
         ScrollTrigger.refresh(true)
 
-        destroySmoother = () => {
-          if (smootherRef.current === smoother) {
-            smootherRef.current = null
+        destroyLenis = () => {
+          lockObserver.disconnect()
+          gsap.ticker.remove(tick)
+          lenis.off('scroll', updateScrollTrigger)
+          if (lenisRef.current === lenis) {
+            lenisRef.current = null
           }
-          smoother.kill()
+          lenis.destroy()
         }
       })
     }
 
-    syncSmoother()
-    media.addEventListener('change', syncSmoother)
+    syncLenis()
+    media.addEventListener('change', syncLenis)
 
     return () => {
       disposed = true
       activationId += 1
-      media.removeEventListener('change', syncSmoother)
+      media.removeEventListener('change', syncLenis)
       scheduleRefresh = undefined
       deactivate(false)
       window.cancelAnimationFrame(refreshFrame)
     }
-  }, [])
+  }, [syncScrollLock])
 
   return (
     <SmoothScrollContext.Provider value={scrollTo}>
@@ -425,17 +450,11 @@ export function ScrollSmootherProvider({
           {outsideContent}
         </div>
         <div
-          id="smooth-wrapper"
+          ref={contentRef}
           inert={Boolean(pendingHref)}
-          className="min-h-screen [html.has-scroll-smoother_&]:overflow-hidden"
+          className="min-h-screen overflow-visible"
         >
-          <div
-            ref={contentRef}
-            id="smooth-content"
-            className="min-h-screen overflow-visible"
-          >
-            {children}
-          </div>
+          {children}
         </div>
         <div
           aria-hidden={!pendingHref}

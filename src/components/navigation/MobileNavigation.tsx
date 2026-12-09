@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useRef, useState, type MouseEvent } from 'react'
 
 import { Logo } from '@/components/icons/Logo'
-import { useSmoothScroll } from '@/components/providers/ScrollSmootherProvider'
+import { useSmoothScroll } from '@/components/providers/ScrollProvider'
 import { siteContact, siteSocialLinks } from '@/lib/site-contact'
 import { useModalDialog } from '@/components/ui/useModalDialog'
 

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Logo } from '@/components/icons/Logo'
 import {
-  SMOOTHER_QUERY,
+  SMOOTH_SCROLL_QUERY,
   loadScrollTrigger,
   nextFrame,
   refreshScrollTriggers,
@@ -123,15 +123,14 @@ export function SiteLoader() {
       }
 
       if (!prefersReducedMotion) {
-        const smootherExpected = window.matchMedia(SMOOTHER_QUERY).matches
+        const smoothScrollExpected =
+          window.matchMedia(SMOOTH_SCROLL_QUERY).matches
 
         await waitForCondition(
           () =>
             scrollScenesAreReady(ScrollTrigger, document) &&
-            (!smootherExpected ||
-              document.documentElement.classList.contains(
-                'has-scroll-smoother',
-              )),
+            (!smoothScrollExpected ||
+              document.documentElement.classList.contains('lenis')),
           TRIGGER_WAIT_TIME,
           () => cancelled || readinessSettled,
         )

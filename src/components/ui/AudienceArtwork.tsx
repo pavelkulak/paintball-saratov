@@ -3,7 +3,7 @@
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
 
-import { useAudienceNavigation } from '@/components/providers/ScrollSmootherProvider'
+import { useAudienceNavigation } from '@/components/providers/ScrollProvider'
 import type { AudienceId } from '@/lib/audience'
 
 export function AudienceArtwork({

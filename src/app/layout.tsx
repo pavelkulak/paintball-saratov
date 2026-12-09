@@ -5,10 +5,11 @@ import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
 import '@fontsource/bebas-neue/400.css'
+import 'lenis/dist/lenis.css'
 import './globals.css'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { ScrollSmootherProvider } from '@/components/providers/ScrollSmootherProvider'
+import { ScrollProvider } from '@/components/providers/ScrollProvider'
 import { SiteLoader } from '@/components/ui/SiteLoader'
 export const metadata: Metadata = {
   robots: {
@@ -49,10 +50,10 @@ export default function RootLayout({
     <html lang="ru">
       <body>
         <SiteLoader />
-        <ScrollSmootherProvider outsideContent={<Header />}>
+        <ScrollProvider outsideContent={<Header />}>
           {children}
           <Footer />
-        </ScrollSmootherProvider>
+        </ScrollProvider>
         <Script src="/showcase-scroll.js" strategy="afterInteractive" />
       </body>
     </html>

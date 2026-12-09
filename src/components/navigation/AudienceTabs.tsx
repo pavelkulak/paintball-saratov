@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { twMerge } from 'tailwind-merge'
-import { useAudienceNavigation } from '@/components/providers/ScrollSmootherProvider'
+import { useAudienceNavigation } from '@/components/providers/ScrollProvider'
 import { audienceOptions, normalizePathname } from '@/lib/audience'
 
 const tabBaseClass =

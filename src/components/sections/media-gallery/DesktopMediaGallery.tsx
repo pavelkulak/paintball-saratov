@@ -115,7 +115,7 @@ export function DesktopMediaGallery({ content }: DesktopMediaGalleryProps) {
               trigger: scene,
               pin: stage,
               pinSpacing: false,
-              pinType: 'transform',
+              pinType: 'fixed',
               start: 'top top',
               end: () => `+=${Math.max(1, getStageTravel())}`,
               scrub: true,
